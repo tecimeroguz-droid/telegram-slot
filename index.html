@@ -16,6 +16,13 @@
             justify-content: center;
             height: 100vh;
             margin: 0;
+            overflow: hidden;
+        }
+        #balance-display {
+            margin-bottom: 20px;
+            font-size: 22px;
+            color: #ffcc00;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
         }
         .slot-container {
             background: #222;
@@ -35,77 +42,88 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            border: 2px solid #444;
         }
         .reel img {
-            width: 70px;
-            height: 70px;
+            width: 75px;
+            height: 75px;
             object-fit: contain;
         }
         .spin-button {
             margin-top: 30px;
-            padding: 15px 40px;
+            padding: 15px 60px;
             font-size: 24px;
-            background: #ffcc00;
+            background: linear-gradient(180deg, #ffcc00, #b89600);
             color: #000;
             border: none;
             border-radius: 50px;
             font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 5px 0 #b89600;
+            box-shadow: 0 5px 0 #7a6400;
+            transition: 0.1s;
         }
         .spin-button:active {
             transform: translateY(3px);
-            box-shadow: 0 2px 0 #b89600;
+            box-shadow: 0 2px 0 #7a6400;
+        }
+        .spin-button:disabled {
+            background: #555;
+            box-shadow: none;
+            color: #888;
         }
         #result-text {
-            margin-top: 20px;
-            font-size: 20px;
+            margin-top: 25px;
+            font-size: 22px;
             height: 30px;
-            color: #ffcc00;
+            color: #fff;
+            font-weight: bold;
+            text-align: center;
         }
     </style>
 </head>
 <body>
 
-    <div id="balance">💰 Bakiye: 100 TL</div>
+    <div id="balance-display">💰 Bakiye: 100 TL</div>
     
     <div class="slot-container">
-        <div class="reel" id="reel1"><img src="https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/7.png"></div>
-        <div class="reel" id="reel2"><img src="https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/diamond.png"></div>
-        <div class="reel" id="reel3"><img src="https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/cherry.png"></div>
+        <div class="reel" id="reel1"><img src="https://tecimeroguz-droid.github.io/telegram-slot/7.png"></div>
+        <div class="reel" id="reel2"><img src="https://tecimeroguz-droid.github.io/telegram-slot/diamond.png"></div>
+        <div class="reel" id="reel3"><img src="https://tecimeroguz-droid.github.io/telegram-slot/cherry.png"></div>
     </div>
 
-    <div id="result-text">Şansını Dene!</div>
+    <div id="result-text">BOL ŞANSLAR! 🍀</div>
     <button class="spin-button" onclick="playGame()">ÇEVİR</button>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
+        tg.ready();
 
-        // Dinamik Görsel Linkleri
+        // Senin GitHub linklerin üzerinden tanımlanan görseller
         const images = [
-            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/7.png",
-            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/diamond.png",
-            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/bar.png",
-            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/bell.png",
-            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/cherry.png",
-            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/lemon.png"
+            "https://tecimeroguz-droid.github.io/telegram-slot/7.png",
+            "https://tecimeroguz-droid.github.io/telegram-slot/diamond.png",
+            "https://tecimeroguz-droid.github.io/telegram-slot/bar.png",
+            "https://tecimeroguz-droid.github.io/telegram-slot/bell.png",
+            "https://tecimeroguz-droid.github.io/telegram-slot/cherry.png",
+            "https://tecimeroguz-droid.github.io/telegram-slot/lemon.png"
         ];
 
         function playGame() {
             const btn = document.querySelector('.spin-button');
             const resText = document.getElementById('result-text');
             btn.disabled = true;
-            resText.innerText = "🎰 Dönüyor...";
+            resText.innerText = "🎰 DÖNÜYOR...";
+            tg.HapticFeedback.impactOccurred('medium');
 
-            // Animasyon Sesi ve Görüntüsü Başlat
             let count = 0;
             const spinAnim = setInterval(() => {
                 document.querySelector('#reel1 img').src = images[Math.floor(Math.random() * images.length)];
                 document.querySelector('#reel2 img').src = images[Math.floor(Math.random() * images.length)];
                 document.querySelector('#reel3 img').src = images[Math.floor(Math.random() * images.length)];
                 count++;
-                if(count > 20) {
+                
+                if(count > 15) {
                     clearInterval(spinAnim);
                     finalizeResult();
                 }
@@ -116,7 +134,6 @@
             const btn = document.querySelector('.spin-button');
             const resText = document.getElementById('result-text');
             
-            // Rastgele Sonuç Belirle (Gerçek Olasılık)
             const r1 = Math.floor(Math.random() * images.length);
             const r2 = Math.floor(Math.random() * images.length);
             const r3 = Math.floor(Math.random() * images.length);
@@ -126,11 +143,13 @@
             document.querySelector('#reel3 img').src = images[r3];
 
             if (r1 === r2 && r2 === r3) {
-                resText.innerText = "🔥 BÜYÜK KAZANÇ! 🔥";
+                resText.style.color = "#00ff00";
+                resText.innerText = "🔥 TEBRİKLER! 🔥";
                 tg.HapticFeedback.notificationOccurred('success');
             } else {
-                resText.innerText = "❌ Tekrar Dene!";
-                tg.HapticFeedback.notificationOccurred('error');
+                resText.style.color = "#ff4444";
+                resText.innerText = "❌ TEKRAR DENE!";
+                tg.HapticFeedback.impactOccurred('light');
             }
             
             btn.disabled = false;
