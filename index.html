@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bubble Casino Dynamic</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            background: #0f0f23;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .slot-container {
+            background: #222;
+            border: 5px solid #ffcc00;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 0 50px rgba(255, 204, 0, 0.4);
+            display: flex;
+            gap: 15px;
+        }
+        .reel {
+            width: 90px;
+            height: 90px;
+            background: #fff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .reel img {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+        }
+        .spin-button {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 24px;
+            background: #ffcc00;
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b89600;
+        }
+        .spin-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b89600;
+        }
+        #result-text {
+            margin-top: 20px;
+            font-size: 20px;
+            height: 30px;
+            color: #ffcc00;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="balance">💰 Bakiye: 100 TL</div>
+    
+    <div class="slot-container">
+        <div class="reel" id="reel1"><img src="https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/7.png"></div>
+        <div class="reel" id="reel2"><img src="https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/diamond.png"></div>
+        <div class="reel" id="reel3"><img src="https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/cherry.png"></div>
+    </div>
+
+    <div id="result-text">Şansını Dene!</div>
+    <button class="spin-button" onclick="playGame()">ÇEVİR</button>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Dinamik Görsel Linkleri
+        const images = [
+            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/7.png",
+            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/diamond.png",
+            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/bar.png",
+            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/bell.png",
+            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/cherry.png",
+            "https://raw.githubusercontent.com/By-M-A/Slot-Symbols/main/lemon.png"
+        ];
+
+        function playGame() {
+            const btn = document.querySelector('.spin-button');
+            const resText = document.getElementById('result-text');
+            btn.disabled = true;
+            resText.innerText = "🎰 Dönüyor...";
+
+            // Animasyon Sesi ve Görüntüsü Başlat
+            let count = 0;
+            const spinAnim = setInterval(() => {
+                document.querySelector('#reel1 img').src = images[Math.floor(Math.random() * images.length)];
+                document.querySelector('#reel2 img').src = images[Math.floor(Math.random() * images.length)];
+                document.querySelector('#reel3 img').src = images[Math.floor(Math.random() * images.length)];
+                count++;
+                if(count > 20) {
+                    clearInterval(spinAnim);
+                    finalizeResult();
+                }
+            }, 100);
+        }
+
+        function finalizeResult() {
+            const btn = document.querySelector('.spin-button');
+            const resText = document.getElementById('result-text');
+            
+            // Rastgele Sonuç Belirle (Gerçek Olasılık)
+            const r1 = Math.floor(Math.random() * images.length);
+            const r2 = Math.floor(Math.random() * images.length);
+            const r3 = Math.floor(Math.random() * images.length);
+
+            document.querySelector('#reel1 img').src = images[r1];
+            document.querySelector('#reel2 img').src = images[r2];
+            document.querySelector('#reel3 img').src = images[r3];
+
+            if (r1 === r2 && r2 === r3) {
+                resText.innerText = "🔥 BÜYÜK KAZANÇ! 🔥";
+                tg.HapticFeedback.notificationOccurred('success');
+            } else {
+                resText.innerText = "❌ Tekrar Dene!";
+                tg.HapticFeedback.notificationOccurred('error');
+            }
+            
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>
